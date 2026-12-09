@@ -99,4 +99,15 @@ theorem pow_mul_modEq_of_mul_modEq_one {p q e d m : ℕ}
   have hdvd : p * q ∣ m ^ (e * d) - m := hcop.mul_dvd_of_dvd_of_dvd hpDiv hqDiv
   exact ((Nat.modEq_iff_dvd' hle).mpr hdvd).symm
 
+/-- **RSA signatures.** If `e * d ≡ 1` modulo `φ (p * q)` then raising a signature `s ^ d` to the
+public exponent `e` recovers `s` modulo `p * q`. Verification is the same exponentiation as
+encryption, so this is the main theorem with the roles of `e` and `d` exchanged. -/
+theorem rsa_signature_verify {p q e d s : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q)
+    (he : 0 < e) (hd : 0 < d)
+    (hde : e * d ≡ 1 [MOD (p - 1) * (q - 1)]) :
+    (s ^ d) ^ e ≡ s [MOD p * q] := by
+  rw [← pow_mul, Nat.mul_comm d e]
+  exact pow_mul_modEq_of_mul_modEq_one hp hq hne he hd hde
+
 end PaperLib
